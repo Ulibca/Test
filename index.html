@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сайт с бургер-меню</title>
+    <style>
+        /* Сброс стилей */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        /* Контейнер */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Хедер */
+        .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header__inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            height: 70px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            text-decoration: none;
+        }
+        
+        /* Навигация для десктопа */
+        .nav__list {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+        
+        .nav__link {
+            text-decoration: none;
+            color: #333;
+            font-size: 16px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        
+        .nav__link:hover {
+            background: #f0f0f0;
+        }
+        
+        /* Бургер кнопка */
+        .burger {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 20px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+        }
+        
+        .burger__line {
+            width: 100%;
+            height: 3px;
+            background: #333;
+            transition: all 0.3s;
+            border-radius: 2px;
+        }
+        
+        /* Бургер меню */
+        .burger-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .burger-menu.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .burger-menu__content {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 80%;
+            max-width: 400px;
+            height: 100%;
+            background: white;
+            padding: 80px 30px 30px;
+            transform: translateX(100%);
+            transition: transform 0.4s ease;
+            overflow-y: auto;
+        }
+        
+        .burger-menu.active .burger-menu__content {
+            transform: translateX(0);
+        }
+        
+        .burger-menu__close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 36px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #333;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        
+        .burger-menu__close:hover {
+            color: #ff0000;
+        }
+        
+        /* Навигация в бургер меню */
+        .burger-nav__list {
+            list-style: none;
+        }
+        
+        .burger-nav__item {
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .burger-nav__link {
+            text-decoration: none;
+            color: #333;
+            font-size: 20px;
+            display: block;
+            padding: 15px 0;
+            transition: all 0.3s;
+        }
+        
+        .burger-nav__link:hover {
+            color: #007bff;
+            padding-left: 10px;
+        }
+        
+        .burger-menu__footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .burger-menu__contacts p {
+            margin: 10px 0;
+            color: #666;
+        }
+        
+        /* Основной контент */
+        .main {
+            margin-top: 100px;
+            padding: 40px 0;
+            min-height: 80vh;
+        }
+        
+        .content-block {
+            background: #f9f9f9;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            margin-bottom: 20px;
+            color: #222;
+        }
+        
+        p {
+            margin-bottom: 15px;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .burger {
+                display: flex;
+            }
+            
+            .nav {
+                display: none;
+            }
+            
+            .burger-menu__content {
+                width: 85%;
+            }
+            
+            .header__inner {
+                padding: 10px 0;
+            }
+            
+            .main {
+                margin-top: 80px;
+                padding: 20px 0;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .burger-menu {
+                display: none;
+            }
+        }
+        
+        /* Анимация бургера при открытии */
+        .burger.active .burger__line:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
+        }
+        
+        .burger.active .burger__line:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .burger.active .burger__line:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Хедер -->
+    <header class="header">
+        <div class="container">
+            <div class="header__inner">
+                <a href="#" class="logo">МойСайт</a>
+                
+                <!-- Бургер кнопка -->
+                <button class="burger" id="burger">
+                    <span class="burger__line"></span>
+                    <span class="burger__line"></span>
+                    <span class="burger__line"></span>
+                </button>
+                
+                <!-- Навигация для десктопа -->
+                <nav class="nav">
+                    <ul class="nav__list">
+                        <li><a href="#home" class="nav__link">Главная</a></li>
+                        <li><a href="#about" class="nav__link">О нас</a></li>
+                        <li><a href="#services" class="nav__link">Услуги</a></li>
+                        <li><a href="#portfolio" class="nav__link">Портфолио</a></li>
+                        <li><a href="#blog" class="nav__link">Блог</a></li>
+                        <li><a href="#contact" class="nav__link">Контакты</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Бургер меню -->
+    <div class="burger-menu" id="burgerMenu">
+        <div class="burger-menu__content">
+            <button class="burger-menu__close" id="burgerClose">&times;</button>
+            
+            <nav class="burger-nav">
+                <ul class="burger-nav__list">
+                    <li class="burger-nav__item">
+                        <a href="#home" class="burger-nav__link" data-page="home">Главная</a>
+                    </li>
+                    <li class="burger-nav__item">
+                        <a href="#about" class="burger-nav__link" data-page="about">О нас</a>
+                    </li>
+                    <li class="burger-nav__item">
+                        <a href="#services" class="burger-nav__link" data-page="services">Услуги</a>
+                    </li>
+                    <li class="burger-nav__item">
+                        <a href="#portfolio" class="burger-nav__link" data-page="portfolio">Портфолио</a>
+                    </li>
+                    <li class="burger-nav__item">
+                        <a href="#blog" class="burger-nav__link" data-page="blog">Блог</a>
+                    </li>
+                    <li class="burger-nav__item">
+                        <a href="#contact" class="burger-nav__link" data-page="contact">Контакты</a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="burger-menu__footer">
+                <div class="burger-menu__contacts">
+                    <p>📞 +7 (999) 123-45-67</p>
+                    <p>✉️ info@mysite.ru</p>
+                    <p>📍 Москва, ул. Примерная, д. 1</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Основной контент -->
+    <main class="main">
+        <div class="container">
+            <h1>Демонстрация бургер-меню</h1>
+            
+            <div class="content-block" id="home">
+                <h2>Главная страница</h2>
+                <p>Это демонстрация работы бургер-меню. Нажмите на кнопку с тремя полосками в правом верхнем углу, чтобы открыть меню на мобильных устройствах.</p>
+                <p>При уменьшении ширины окна браузера обычное меню скроется и появится бургер-кнопка.</p>
+            </div>
+            
+            <div class="content-block" id="about">
+                <h2>О нас</h2>
+                <p>Информация о компании и нашей деятельности.</p>
+            </div>
+            
+            <div class="content-block" id="services">
+                <h2>Наши услуги</h2>
+                <p>Описание предоставляемых услуг.</p>
+            </div>
+            
+            <div class="content-block" id="portfolio">
+                <h2>Портфолио</h2>
+                <p>Примеры наших работ и проектов.</p>
+            </div>
+            
+            <div class="content-block" id="blog">
+                <h2>Блог</h2>
+                <p>Полезные статьи и новости.</p>
+            </div>
+            
+            <div class="content-block" id="contact">
+                <h2>Контакты</h2>
+                <p>Как с нами связаться.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Ждем полной загрузки DOM
+        document.addEventListener('DOMContentLoaded', function() {
+            // Получаем элементы
+            const burger = document.getElementById('burger');
+            const burgerMenu = document.getElementById('burgerMenu');
+            const burgerClose = document.getElementById('burgerClose');
+            const burgerLinks = document.querySelectorAll('.burger-nav__link');
+            const body = document.body;
+            
+            // Функция открытия меню
+            function openBurgerMenu() {
+                burgerMenu.classList.add('active');
+                burger.classList.add('active');
+                body.style.overflow = 'hidden'; // Отключаем скролл страницы
+            }
+            
+            // Функция закрытия меню
+            function closeBurgerMenu() {
+                burgerMenu.classList.remove('active');
+                burger.classList.remove('active');
+                body.style.overflow = ''; // Включаем скролл обратно
+            }
+            
+            // Открытие меню по клику на бургер
+            burger.addEventListener('click', openBurgerMenu);
+            
+            // Закрытие меню по клику на крестик
+            burgerClose.addEventListener('click', closeBurgerMenu);
+            
+            // Закрытие меню по клику на ссылку
+            burgerLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    closeBurgerMenu();
+                    
+                    // Плавная прокрутка к якорю
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetElement = document.getElementById(targetId);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // Закрытие меню по клику на затемненную область
+            burgerMenu.addEventListener('click', function(e) {
+                if (e.target === burgerMenu) {
+                    closeBurgerMenu();
+                }
+            });
+            
+            // Закрытие меню по клавише Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && burgerMenu.classList.contains('active')) {
+                    closeBurgerMenu();
+                }
+            });
+            
+            // Автоматическое закрытие меню при ресайзе окна
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 768 && burgerMenu.classList.contains('active')) {
+                    closeBurgerMenu();
+                }
+            });
+            
+            // Обработка якорных ссылок в десктопном меню
+            const desktopLinks = document.querySelectorAll('.nav__link');
+            desktopLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetElement = document.getElementById(targetId);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // Простое сообщение в консоль при загрузке
+            console.log('Бургер-меню инициализировано!');
+        });
+    </script>
+</body>
+</html>
